@@ -57,6 +57,16 @@ set +a
 - مشتری: `https://YOUR_DOMAIN/`
 - مدیریت: `https://YOUR_DOMAIN/admin`
 
+## نصب یک‌دستوری روی VPS Ubuntu/Debian
+
+روی VPS وارد شوید و این فرمان را اجرا کنید؛ دامنه باید قبلاً با DNS به IP VPS اشاره کرده باشد:
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/hakeji1918-bot/shayan-lottery/main/deploy/install.sh)" -- lottery.example.ir
+```
+
+باید جای `lottery.example.ir` را با دامنهٔ واقعی خودتان بگذارید. اسکریپت دستورات را با `sudo` اجرا می‌کند، رمز مدیر را هنگام نصب به‌صورت مخفی می‌پرسد و شمارهٔ کارت و نام صاحب کارت را فقط در `/etc/shayan-lottery.env` ذخیره می‌کند. مواردی مانند رمزهای مخفی را در تاریخچهٔ Git قرار نمی‌دهد.
+
 ## ملاحظات
 
 - GitHub Pages فقط فایل‌های ایستا ارائه می‌کند و پایگاه‌داده، ورود امن یا دریافت فیش را میزبانی نمی‌کند.
