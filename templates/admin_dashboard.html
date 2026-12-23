@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>مدیریت قرعه‌کشی</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <strong>پنل مدیریت قرعه‌کشی</strong>
+      <form action="{{ url_for('admin_logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button dark" type="submit">خروج امن</button>
+      </form>
+    </header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<p class="notice {{ category }}" role="status">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    <section class="stats">
+      <article class="panel stat"><span class="muted">در انتظار بررسی</span><strong>{{ pending }}</strong></article>
+      <article class="panel stat"><span class="muted">کدهای اختصاص‌یافته</span><strong>{{ used }} / {{ cfg.capacity }}</strong></article>
+      <article class="panel stat"><span class="muted">مجموع پرداخت تأییدشده</span><strong>{{ "{:,}".format(paid) }} تومان</strong></article>
+    </section>
+    <section class="panel">
+      <h1>درخواست‌ها</h1>
+      {% if not orders %}<p class="muted">هنوز درخواستی ثبت نشده است.</p>{% endif %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>مشتری</th><th>فیش / رهگیری</th><th>تعداد / مبلغ</th><th>وضعیت / کد</th><th>اقدام</th></tr></thead>
+          <tbody>
+          {% for order in orders %}
+            <tr>
+              <td>{{ order.name }}<small>{{ order.phone }} · {{ order.city or '—' }}</small></td>
+              <td><a href="{{ url_for('receipt', order_id=order.id) }}">دریافت فیش</a><small>{{ order.tracking }}</small></td>
+              <td>{{ order.count }} کد<small>{{ "{:,}".format(order.total) }} تومان</small></td>
+              <td>{{ {'pending':'در انتظار','approved':'تأییدشده','rejected':'ردشده'}[order.status] }}<small>{{ order.codes or '—' }}</small></td>
+              <td>
+                {% if order.status == 'pending' %}
+                  <form action="{{ url_for('update_order', order_id=order.id, action='approve') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button green" type="submit">تأیید و تخصیص کد</button>
+                  </form>
+                  <form action="{{ url_for('update_order', order_id=order.id, action='reject') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button red" type="submit">رد درخواست</button>
+                  </form>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+[Unit]
+Description=Shayan Lottery web application
+After=network.target
+
+[Service]
+Type=simple
+User=lottery
+Group=www-data
+WorkingDirectory=/opt/shayan-lottery
+EnvironmentFile=/etc/shayan-lottery.env
+RuntimeDirectory=shayan-lottery
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStart=/opt/shayan-lottery/.venv/bin/gunicorn --workers 2 --bind unix:/run/shayan-lottery/gunicorn.sock app:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/shayan-lottery /run/shayan-lottery
+
+[Install]
+WantedBy=multi-user.target

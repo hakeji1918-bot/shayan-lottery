@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>ورود مدیر | قرعه‌کشی</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="narrow">
+    <section class="panel">
+      <a class="quiet-link" href="{{ url_for('customer') }}">بازگشت به صفحه مشتری</a>
+      <h1>ورود مدیر</h1>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<p class="notice {{ category }}" role="alert">{{ message }}</p>{% endfor %}
+      {% endwith %}
+      <form method="post" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>رمز مدیریت<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="button gold submit" type="submit">ورود</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

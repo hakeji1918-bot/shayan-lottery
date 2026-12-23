@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <title>ثبت‌نام قرعه‌کشی شایان معاونی</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <strong>درگاه ثبت‌نام مشتری — شایان معاونی</strong>
+      <a class="quiet-link" href="{{ url_for('admin_login') }}">ورود مدیر</a>
+    </header>
+
+    <section class="hero panel">
+      <span class="badge">قرعه‌کشی تبلیغات • @_chooke_khoob_</span>
+      <h1>ثبت‌نام قرعه‌کشی</h1>
+      <p class="muted">جایزه {{ "{:,}".format(cfg.prize) }} تومان · هر کد {{ "{:,}".format(cfg.price) }} تومان · {{ cfg.schedule }}</p>
+      <div class="actions">
+        {% if cfg.group_url %}<a class="button gold" href="{{ cfg.group_url }}" target="_blank" rel="noopener noreferrer">گروه روبیکا</a>{% endif %}
+        {% if cfg.support_url %}<a class="button green" href="{{ cfg.support_url }}" target="_blank" rel="noopener noreferrer">پشتیبانی</a>{% endif %}
+      </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="notices" role="status">
+          {% for category, message in messages %}
+            <p class="notice {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="stats">
+      <article class="panel stat"><span class="muted">جایزه</span><strong>{{ "{:,}".format(cfg.prize) }} تومان</strong></article>
+      <article class="panel stat"><span class="muted">قیمت هر کد</span><strong>{{ "{:,}".format(cfg.price) }} تومان</strong></article>
+      <article class="panel stat"><span class="muted">کدهای آزاد</span><strong>{{ remaining }} از {{ cfg.capacity }}</strong></article>
+      <article class="panel stat"><span class="muted">زمان قرعه‌کشی</span><strong>{{ cfg.schedule }}</strong></article>
+    </section>
+
+    {% if cfg.card_number %}
+    <section class="panel">
+      <h2>اطلاعات واریز</h2>
+      <div class="payment">
+        <div><strong class="card-number">{{ cfg.card_number }}</strong><p class="muted">به نام: {{ cfg.card_holder }}</p></div>
+        <button class="button dark" type="button" id="copy-card">کپی شماره کارت</button>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>ثبت درخواست و ارسال فیش</h2>
+      <p class="muted">پس از بررسی فیش توسط مدیر، کدهای قرعه‌کشی به شما اختصاص می‌یابد.</p>
+      <form action="{{ url_for('create_order') }}" method="post" enctype="multipart/form-data" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>نام و نام خانوادگی<input name="name" maxlength="120" required autocomplete="name"></label>
+        <label>شماره تلفن<input name="phone" type="tel" maxlength="32" required autocomplete="tel"></label>
+        <label>شهر<input name="city" maxlength="100"></label>
+        <label>تعداد کد<input id="count" name="count" type="number" min="1" max="{{ cfg.capacity }}" value="1" required></label>
+        <label class="file-label">تصویر فیش (JPG/PNG/WebP، حداکثر ۵ مگابایت)<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <p id="total" class="total">مبلغ قابل پرداخت: {{ "{:,}".format(cfg.price) }} تومان</p>
+        <label class="consent"><input type="checkbox" name="consent" value="yes" required> رضایت می‌دهم نامم در کنار کدهای تأییدشده برای بازدیدکنندگان نمایش داده شود.</label>
+        <button class="button gold submit" type="submit">ارسال درخواست و فیش</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>وضعیت کدها</h2>
+      <div class="codes">
+        {% for code in range(1, cfg.capacity + 1) %}
+          {% set owner = public_codes.get(code) %}
+          <div class="code {{ 'taken' if owner else '' }}">
+            <strong>{{ code }}</strong>
+            <span>{{ owner if owner else 'آزاد' }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    <footer class="footer">فیش‌های واریزی فقط برای مدیر قابل مشاهده است.</footer>
+  </main>
+  <script>
+    const price = {{ cfg.price|tojson }};
+    const countInput = document.querySelector("#count");
+    const total = document.querySelector("#total");
+    const format = value => new Intl.NumberFormat("fa-IR").format(value);
+    countInput?.addEventListener("input", () => {
+      const count = Math.max(1, Number(countInput.value || 1));
+      total.textContent = `مبلغ قابل پرداخت: ${format(count * price)} تومان`;
+    });
+    document.querySelector("#copy-card")?.addEventListener("click", async event => {
+      try {
+        await navigator.clipboard.writeText({{ cfg.card_number|tojson }});
+        event.currentTarget.textContent = "کپی شد";
+      } catch {
+        event.currentTarget.textContent = "کپی ناموفق بود";
+      }
+    });
+  </script>
+</body>
+</html>
